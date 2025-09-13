@@ -1,0 +1,417 @@
+{
+  "name": "Github add Contribution System",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 10-18/2 * * *"
+            }
+          ]
+        }
+      },
+      "id": "ef533ee0-10b8-42d5-a05e-9548d05e0840",
+      "name": "Daily Trigger1",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        1088,
+        880
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "72ed24b4-70e8-4bf2-a9ef-d0db056b67ed",
+      "name": "Initialize Variables1",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.2,
+      "position": [
+        1328,
+        880
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "clone",
+        "repositoryPath": "=/tmp/daily-commits-{{ $json.timestamp }}",
+        "sourceRepository": "=https://github.com/Jawad606/testing.git"
+      },
+      "id": "aea1d236-9350-4888-bce5-94c5a2e2d97a",
+      "name": "Clone Repository1",
+      "type": "n8n-nodes-base.git",
+      "typeVersion": 1,
+      "position": [
+        1552,
+        880
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Commit types\nconst commitTypes = [\n  'feat: add new functionality',\n  'fix: resolve minor issues',\n  'docs: update documentation',\n  'style: improve formatting',\n  'refactor: restructure code',\n  'test: add test coverage',\n  'chore: maintenance tasks',\n  'update: daily progress',\n  'add: new content',\n  'improve: enhance features'\n];\n\n// File templates\nconst fileTemplates = {\n  dailyLog: {\n    path: 'logs/daily-activity.log',\n    content: () => `[${new Date().toISOString()}] INFO: Automated log entry\\n`\n  },\n  randomFacts: {\n    path: 'data/interesting-facts.txt',\n    content: () => `${new Date().toLocaleString()} - Random fact generated\\n\\n`\n  },\n  configUpdate: {\n    path: 'config/app-settings.json',\n    content: () => JSON.stringify({\n      lastUpdated: new Date().toISOString(),\n      version: `${Math.floor(Math.random()*3)+1}.${Math.floor(Math.random()*10)}.${Math.floor(Math.random()*100)}`,\n      environment: Math.random() > 0.5 ? 'production' : 'staging'\n    }, null, 2)\n  },\n  readme: {\n    path: 'README.md',\n    content: () => `# Auto Repo\\n\\nLast update: ${new Date().toLocaleString()}`\n  },\n  devNotes: {\n    path: 'notes/development-log.md',\n    content: () => `## Dev Log - ${new Date().toLocaleDateString()}\\n\\n- Auto commit working.\\n`\n  }\n};\n\n// Pick random template\nconst fileTypes = Object.keys(fileTemplates);\nconst selectedType = fileTypes[Math.floor(Math.random() * fileTypes.length)];\nconst template = fileTemplates[selectedType];\n\n// Generate content\nconst fileContent = template.content();\nconst base64Content = Buffer.from(fileContent).toString('base64');\n\n// Commit message\nconst commitPrefix = commitTypes[Math.floor(Math.random() * commitTypes.length)];\nconst commitMessage = `${commitPrefix}: ${template.path} (${new Date().toISOString().split('T')[0]})`;\n\n// Random delay\nconst delayMinutes = Math.floor(Math.random() * 7) + 1;\n\nreturn {\n  filePath: template.path,\n  fileContent,\n  base64Content,\n  commitMessage,\n  delayMinutes\n};"
+      },
+      "id": "889c4935-9ce1-4523-bed3-5c6c732deb34",
+      "name": "Generate & Write Content1",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1776,
+        880
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1tKjR6vA65Dq6zLApM0kHfYfRhnfiyq0fC-bnXe58qJ0",
+          "mode": "list",
+          "cachedResultName": "Gibhub",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1tKjR6vA65Dq6zLApM0kHfYfRhnfiyq0fC-bnXe58qJ0/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1tKjR6vA65Dq6zLApM0kHfYfRhnfiyq0fC-bnXe58qJ0/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Path": "={{ $('Generate & Write Content1').item.json.filePath }}",
+            "sha": "={{ $json.content.sha }}"
+          },
+          "matchingColumns": [
+            "Path"
+          ],
+          "schema": [
+            {
+              "id": "Path",
+              "displayName": "Path",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "sha",
+              "displayName": "sha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2704,
+        880
+      ],
+      "id": "cf7bc111-ac3b-4f95-ba5b-ec5ce2a37037",
+      "name": "Append or update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Y5qYEE7WeK73R662",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1tKjR6vA65Dq6zLApM0kHfYfRhnfiyq0fC-bnXe58qJ0",
+          "mode": "list",
+          "cachedResultName": "Gibhub",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1tKjR6vA65Dq6zLApM0kHfYfRhnfiyq0fC-bnXe58qJ0/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1tKjR6vA65Dq6zLApM0kHfYfRhnfiyq0fC-bnXe58qJ0/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Path",
+              "lookupValue": "={{ $json.filePath }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2000,
+        880
+      ],
+      "id": "966dd22a-0c14-44d6-8efb-125af30bfb3d",
+      "name": "Get row(s) in sheet",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Y5qYEE7WeK73R662",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "2a420744-bdba-42ff-b055-467aec2a75b4",
+              "leftValue": "={{$json[\"Path\"]?.trim()}}\n",
+              "rightValue": "={{$node[\"Generate & Write Content1\"].json[\"filePath\"]?.trim()}}\n",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "73c8f5ca-bf1f-4154-8262-5952cc5d4e4d",
+              "leftValue": "",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2224,
+        880
+      ],
+      "id": "baddd6f1-fb6d-42d6-b073-1f39d74211d2",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "=https://api.github.com/repos/Jawad606/testing/contents/{{ $('Generate & Write Content1').item.json.filePath }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer token"
+            },
+            {
+              "name": "X-GitHub-Api-Version",
+              "value": "2022-11-28"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={ \"message\":{{ $('Generate & Write Content1').item.json.commitMessage }} ,\n  \"committer\": {\n    \"name\": \"Jawad Mirza\",\n    \"email\": \"jawad606@github.com\"\n  },\n  \"content\": {{ $('Generate & Write Content1').item.json.base64Content }},\n  \"sha\": {{ $json.sha }}\n}",
+        "options": {
+          "redirect": {
+            "redirect": {}
+          }
+        }
+      },
+      "id": "73ea8ca9-e012-42d6-98e5-e1725d46e6b7",
+      "name": "Update file with sha",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2448,
+        784
+      ]
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "=https://api.github.com/repos/Jawad606/testing/contents/{{ $('Generate & Write Content1').item.json.filePath }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer token"
+            },
+            {
+              "name": "X-GitHub-Api-Version",
+              "value": "2022-11-28"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={ \"message\":\"{{ $('Generate & Write Content1').item.json.commitMessage }}\",\n  \"committer\": {\n    \"name\": \"Jawad Mirza\",\n    \"email\": \"jawad606@github.com\"\n  },\n  \"content\": \"{{ $('Generate & Write Content1').item.json.base64Content }}\"\n}",
+        "options": {
+          "redirect": {
+            "redirect": {}
+          }
+        }
+      },
+      "id": "50407abf-c63f-430e-86cc-045340e2958b",
+      "name": "Create a new file",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2448,
+        976
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Daily Trigger1": {
+      "main": [
+        [
+          {
+            "node": "Initialize Variables1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Initialize Variables1": {
+      "main": [
+        [
+          {
+            "node": "Clone Repository1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clone Repository1": {
+      "main": [
+        [
+          {
+            "node": "Generate & Write Content1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate & Write Content1": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append or update row in sheet": {
+      "main": [
+        []
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Update file with sha",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create a new file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update file with sha": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a new file": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "30810e4f-4c44-4b95-87c5-3ec4194b5e22",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e7bc30bef9093d71d67695d56b322e220467b9c173c2d84e0e04126a31ebc1da"
+  },
+  "id": "HARkV31sNMNNeSvJ",
+  "tags": [
+    {
+      "name": "GtiHub",
+      "id": "0BOeawFx4RgN7vRF",
+      "createdAt": "2025-09-13T15:19:52.988Z",
+      "updatedAt": "2025-09-13T15:19:52.988Z"
+    }
+  ]
+}
